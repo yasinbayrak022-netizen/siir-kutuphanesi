@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Şiir Kütüphanesi</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #111827, #312e81);
+    color: white;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    margin: auto;
+}
+
+.header {
+    text-align: center;
+    margin: 25px 0;
+}
+
+.header h1 {
+    font-size: 32px;
+    margin: 0;
+}
+
+.header p {
+    color: #cbd5e1;
+}
+
+.card {
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(12px);
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    margin-bottom: 12px;
+    border: none;
+    outline: none;
+    border-radius: 12px;
+    font-size: 16px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    background: #facc15;
+    color: #111827;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+#sonuc {
+    display: none;
+}
+
+.siirBaslik {
+    font-size: 28px;
+    font-weight: bold;
+    color: #facc15;
+    margin-bottom: 8px;
+}
+
+.sair {
+    color: #cbd5e1;
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.siirMetni {
+    white-space: pre-line;
+    line-height: 1.9;
+    font-size: 18px;
+}
+
+.hata {
+    text-align: center;
+    color: #fca5a5;
+}
+
+.yukleniyor {
+    text-align: center;
+    color: #cbd5e1;
+}
+
+.liste {
+    margin-top: 15px;
+}
+
+.liste button {
+    margin-top: 8px;
+    background: rgba(255,255,255,0.12);
+    color: white;
+    text-align: left;
+}
+
+.sayac {
+    text-align: center;
+    color: #cbd5e1;
+    font-size: 14px;
+    margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>📖 Şiir Kütüphanesi</h1>
+        <p>Şair ve şiir adını yaz, şiiri bul.</p>
+    </div>
+
+    <div class="card">
+
+        <input
+            id="sair"
+            type="text"
+            placeholder="👤 Şair adı"
+        >
+
+        <input
+            id="siir"
+            type="text"
+            placeholder="📖 Şiir adı"
+        >
+
+        <button onclick="ara()">
+            🔍 Şiiri Bul
+        </button>
+
+    </div>
+
+    <div id="sonuc" class="card"></div>
+
+    <div class="card">
+        <h2>📚 Şiirler</h2>
+
+        <div id="liste" class="liste">
+            <div class="yukleniyor">
+                Şiirler yükleniyor...
+            </div>
+        </div>
+
+        <div id="sayac" class="sayac"></div>
+    </div>
+
+</div>
+
+
+<script>
+
+let siirler = [];
+
+
+/* Türkçe karakterleri düzgün karşılaştırır */
+
+function temizle(yazi) {
+
+    return yazi
+        .toLocaleLowerCase("tr-TR")
+        .trim();
+}
+
+
+/* JSON DOSYASINI İNTERNETTEN AL */
+
+async function siirleriYukle() {
+
+    try {
+
+        const cevap = await fetch("siirler.json?v=" + Date.now());
+
+        if (!cevap.ok) {
+            throw new Error("Dosya bulunamadı");
+        }
+
+        siirler = await cevap.json();
+
+        listeyiGoster();
+
+    } catch (hata) {
+
+        document.getElementById("liste").innerHTML = `
+            <div class="hata">
+                ❌ Şiir verileri yüklenemedi.
+                <br><br>
+                siirler.json dosyasını kontrol et.
+            </div>
+        `;
+
+    }
+
+}
+
+
+/* ŞİİRLERİ LİSTELE */
+
+function listeyiGoster() {
+
+    const liste = document.getElementById("liste");
+
+    liste.innerHTML = "";
+
+    if (siirler.length === 0) {
+
+        liste.innerHTML =
+        "Henüz şiir eklenmemiş.";
+
+        return;
+    }
+
+
+    siirler.forEach((siir, index) => {
+
+        const buton = document.createElement("button");
+
+        buton.innerHTML =
+            "📖 " + siir.siir +
+            "<br><small>👤 " + siir.sair + "</small>";
+
+        buton.onclick = function() {
+            siiriGoster(index);
+        };
+
+        liste.appendChild(buton);
+
+    });
+
+
+    document.getElementById("sayac").innerText =
+        siirler.length + " şiir kayıtlı";
+
+}
+
+
+/* ARAMA */
+
+function ara() {
+
+    const sair =
+        temizle(document.getElementById("sair").value);
+
+    const siir =
+        temizle(document.getElementById("siir").value);
+
+
+    const sonuc =
+        document.getElementById("sonuc");
+
+
+    sonuc.style.display = "block";
+
+
+    if (!siir) {
+
+        sonuc.innerHTML = `
+            <div class="hata">
+                ⚠️ Şiir adını yaz.
+            </div>
+        `;
+
+        return;
+    }
+
+
+    const bulunan = siirler.find(x => {
+
+        const baslik =
+            temizle(x.siir);
+
+        const sairAdi =
+            temizle(x.sair);
+
+        return baslik.includes(siir) &&
+               (!sair || sairAdi.includes(sair));
+
+    });
+
+
+    if (!bulunan) {
+
+        sonuc.innerHTML = `
+            <div class="hata">
+                ❌ Şiir bulunamadı.
+                <br><br>
+                Şair veya şiir adını kontrol et.
+            </div>
+        `;
+
+        return;
+    }
+
+
+    goster(bulunan);
+
+}
+
+
+/* LİSTEDEN ŞİİR AÇ */
+
+function siiriGoster(index) {
+
+    const siir = siirler[index];
+
+    goster(siir);
+
+}
+
+
+/* ŞİİRİ EKRANA BAS */
+
+function goster(siir) {
+
+    const sonuc =
+        document.getElementById("sonuc");
+
+    sonuc.style.display = "block";
+
+    sonuc.innerHTML = "";
+
+    const baslik =
+        document.createElement("div");
+
+    baslik.className = "siirBaslik";
+    baslik.innerText = "📖 " + siir.siir;
+
+
+    const sair =
+        document.createElement("div");
+
+    sair.className = "sair";
+    sair.innerText = "👤 " + siir.sair;
+
+
+    const metin =
+        document.createElement("div");
+
+    metin.className = "siirMetni";
+    metin.innerText = siir.metin;
+
+
+    sonuc.appendChild(baslik);
+    sonuc.appendChild(sair);
+    sonuc.appendChild(metin);
+
+
+    window.scrollTo({
+        top: sonuc.offsetTop - 20,
+        behavior: "smooth"
+    });
+
+}
+
+
+/* BAŞLAT */
+
+siirleriYukle();
+
+</script>
+
+</body>
+  </html>
