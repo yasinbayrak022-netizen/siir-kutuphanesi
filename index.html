@@ -13,377 +13,472 @@
 
 body {
     margin: 0;
-    min-height: 100vh;
     font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #111827, #312e81);
-    color: white;
-    padding: 20px;
+    background: #0f1117;
+    color: #fff;
+    transition: 0.3s;
+}
+
+body.light {
+    background: #f4f4f4;
+    color: #171717;
+}
+
+header {
+    padding: 28px 18px;
+    text-align: center;
+    background: linear-gradient(135deg, #151b2b, #29385c);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 30px;
+}
+
+header p {
+    margin: 8px 0 0;
+    opacity: .75;
 }
 
 .container {
-    width: 100%;
-    max-width: 650px;
+    max-width: 800px;
     margin: auto;
+    padding: 18px;
 }
 
-.header {
-    text-align: center;
-    margin: 25px 0;
-}
-
-.header h1 {
-    font-size: 32px;
-    margin: 0;
-}
-
-.header p {
-    color: #cbd5e1;
-}
-
-.card {
-    background: rgba(255,255,255,0.09);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 20px;
-    padding: 20px;
-    margin-bottom: 20px;
-    backdrop-filter: blur(12px);
-}
-
-input {
+.search {
     width: 100%;
-    padding: 15px;
-    margin-bottom: 12px;
+    padding: 16px;
     border: none;
     outline: none;
-    border-radius: 12px;
+    border-radius: 14px;
     font-size: 16px;
+    background: #1c2230;
+    color: white;
+    margin-bottom: 15px;
+}
+
+body.light .search {
+    background: white;
+    color: #111;
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
 }
 
 button {
-    width: 100%;
-    padding: 15px;
     border: none;
     border-radius: 12px;
-    background: #facc15;
-    color: #111827;
-    font-size: 17px;
-    font-weight: bold;
+    padding: 12px 16px;
     cursor: pointer;
+    background: #29385c;
+    color: white;
+    font-size: 14px;
 }
 
-button:active {
-    transform: scale(0.98);
+button:hover {
+    opacity: .85;
 }
 
-#sonuc {
-    display: none;
+#liste {
+    display: grid;
+    gap: 12px;
 }
 
-.siirBaslik {
-    font-size: 28px;
-    font-weight: bold;
-    color: #facc15;
-    margin-bottom: 8px;
+.card {
+    background: #181d28;
+    border-radius: 16px;
+    padding: 18px;
+    border: 1px solid #292f3d;
+    cursor: pointer;
+    transition: .2s;
+}
+
+body.light .card {
+    background: white;
+    border-color: #ddd;
+}
+
+.card:active {
+    transform: scale(.98);
+}
+
+.card h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
 }
 
 .sair {
-    color: #cbd5e1;
-    font-size: 16px;
-    margin-bottom: 20px;
+    opacity: .65;
+    margin-bottom: 10px;
 }
 
-.siirMetni {
+.onizleme {
+    opacity: .75;
     white-space: pre-line;
-    line-height: 1.9;
-    font-size: 18px;
+    line-height: 1.5;
 }
 
-.hata {
+.fav {
+    float: right;
+    font-size: 22px;
+}
+
+#sayac {
+    opacity: .6;
+    margin-bottom: 12px;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.75);
+    padding: 18px;
+    z-index: 10;
+}
+
+.modal-box {
+    max-width: 700px;
+    max-height: 90vh;
+    overflow-y: auto;
+    margin: 30px auto;
+    background: #171b25;
+    border-radius: 18px;
+    padding: 22px;
+}
+
+body.light .modal-box {
+    background: white;
+}
+
+.modal h2 {
+    margin-top: 0;
+}
+
+.siir {
+    white-space: pre-line;
+    line-height: 1.8;
+    font-size: 17px;
+}
+
+.kapat {
+    float: right;
+    background: #c0392b;
+}
+
+.empty {
     text-align: center;
-    color: #fca5a5;
-}
-
-.yukleniyor {
-    text-align: center;
-    color: #cbd5e1;
-}
-
-.liste {
-    margin-top: 15px;
-}
-
-.liste button {
-    margin-top: 8px;
-    background: rgba(255,255,255,0.12);
-    color: white;
-    text-align: left;
-}
-
-.sayac {
-    text-align: center;
-    color: #cbd5e1;
-    font-size: 14px;
-    margin-top: 15px;
+    padding: 40px 10px;
+    opacity: .6;
 }
 </style>
 </head>
 
 <body>
 
+<header>
+    <h1>📖 Şiir Kütüphanesi</h1>
+    <p>Şiirleri keşfet, şairleri ara.</p>
+</header>
+
 <div class="container">
 
-    <div class="header">
-        <h1>📖 Şiir Kütüphanesi</h1>
-        <p>Şair ve şiir adını yaz, şiiri bul.</p>
+    <input
+        id="arama"
+        class="search"
+        type="text"
+        placeholder="🔎 Şiir veya şair ara..."
+    >
+
+    <div class="buttons">
+        <button onclick="tumunuGoster()">📚 Tümü</button>
+        <button onclick="favorileriGoster()">⭐ Favoriler</button>
+        <button onclick="temaDegistir()">🌙 Tema</button>
     </div>
 
-    <div class="card">
+    <div id="sayac"></div>
 
-        <input
-            id="sair"
-            type="text"
-            placeholder="👤 Şair adı"
-        >
-
-        <input
-            id="siir"
-            type="text"
-            placeholder="📖 Şiir adı"
-        >
-
-        <button onclick="ara()">
-            🔍 Şiiri Bul
-        </button>
-
-    </div>
-
-    <div id="sonuc" class="card"></div>
-
-    <div class="card">
-        <h2>📚 Şiirler</h2>
-
-        <div id="liste" class="liste">
-            <div class="yukleniyor">
-                Şiirler yükleniyor...
-            </div>
-        </div>
-
-        <div id="sayac" class="sayac"></div>
-    </div>
+    <div id="liste"></div>
 
 </div>
 
+<div id="modal" class="modal">
+    <div class="modal-box">
+
+        <button class="kapat" onclick="modalKapat()">Kapat</button>
+
+        <h2 id="modalBaslik"></h2>
+        <div id="modalSair" class="sair"></div>
+
+        <hr>
+
+        <div id="modalSiir" class="siir"></div>
+
+    </div>
+</div>
 
 <script>
 
 let siirler = [];
+let mevcutListe = [];
+
+const liste = document.getElementById("liste");
+const arama = document.getElementById("arama");
+const sayac = document.getElementById("sayac");
 
 
-/* Türkçe karakterleri düzgün karşılaştırır */
+// ŞİİRLER.JSON DOSYASINI OKU
+fetch("siirler.json")
+.then(response => {
 
-function temizle(yazi) {
+    if (!response.ok) {
+        throw new Error("siirler.json bulunamadı");
+    }
 
-    return yazi
-        .toLocaleLowerCase("tr-TR")
-        .trim();
-}
+    return response.json();
+
+})
+.then(data => {
+
+    siirler = data;
+
+    mevcutListe = siirler;
+
+    listele(siirler);
+
+})
+.catch(error => {
+
+    liste.innerHTML = `
+        <div class="empty">
+            ❌ Şiirler yüklenemedi.<br><br>
+            siirler.json dosyanın GitHub'da olduğundan emin ol.
+        </div>
+    `;
+
+    console.error(error);
+
+});
 
 
-/* JSON DOSYASINI İNTERNETTEN AL */
+// LİSTELE
+function listele(veriler) {
 
-async function siirleriYukle() {
+    mevcutListe = veriler;
 
-    try {
+    sayac.innerText = veriler.length + " şiir bulundu.";
 
-        const cevap = await fetch("siirler.json?v=" + Date.now());
+    if (veriler.length === 0) {
 
-        if (!cevap.ok) {
-            throw new Error("Dosya bulunamadı");
-        }
-
-        siirler = await cevap.json();
-
-        listeyiGoster();
-
-    } catch (hata) {
-
-        document.getElementById("liste").innerHTML = `
-            <div class="hata">
-                ❌ Şiir verileri yüklenemedi.
-                <br><br>
-                siirler.json dosyasını kontrol et.
+        liste.innerHTML = `
+            <div class="empty">
+                🔎 Aradığın şiir bulunamadı.
             </div>
         `;
 
+        return;
     }
-
-}
-
-
-/* ŞİİRLERİ LİSTELE */
-
-function listeyiGoster() {
-
-    const liste = document.getElementById("liste");
 
     liste.innerHTML = "";
 
-    if (siirler.length === 0) {
+    veriler.forEach((siir, index) => {
 
-        liste.innerHTML =
-        "Henüz şiir eklenmemiş.";
+        const kart = document.createElement("div");
 
-        return;
-    }
+        kart.className = "card";
 
+        const favori = favoriMi(siir);
 
-    siirler.forEach((siir, index) => {
+        kart.innerHTML = `
 
-        const buton = document.createElement("button");
+            <span
+                class="fav"
+                onclick="favoriDegistir(event, ${index})"
+            >
+                ${favori ? "⭐" : "☆"}
+            </span>
 
-        buton.innerHTML =
-            "📖 " + siir.siir +
-            "<br><small>👤 " + siir.sair + "</small>";
+            <h2>${guvenli(siir.siir)}</h2>
 
-        buton.onclick = function() {
-            siiriGoster(index);
-        };
+            <div class="sair">
+                ✍️ ${guvenli(siir.sair)}
+            </div>
 
-        liste.appendChild(buton);
-
-    });
-
-
-    document.getElementById("sayac").innerText =
-        siirler.length + " şiir kayıtlı";
-
-}
-
-
-/* ARAMA */
-
-function ara() {
-
-    const sair =
-        temizle(document.getElementById("sair").value);
-
-    const siir =
-        temizle(document.getElementById("siir").value);
-
-
-    const sonuc =
-        document.getElementById("sonuc");
-
-
-    sonuc.style.display = "block";
-
-
-    if (!siir) {
-
-        sonuc.innerHTML = `
-            <div class="hata">
-                ⚠️ Şiir adını yaz.
+            <div class="onizleme">
+                ${guvenli(siir.metin).substring(0, 140)}
+                ${siir.metin.length > 140 ? "..." : ""}
             </div>
         `;
 
-        return;
-    }
+        kart.onclick = () => siiriAc(siir);
 
-
-    const bulunan = siirler.find(x => {
-
-        const baslik =
-            temizle(x.siir);
-
-        const sairAdi =
-            temizle(x.sair);
-
-        return baslik.includes(siir) &&
-               (!sair || sairAdi.includes(sair));
+        liste.appendChild(kart);
 
     });
 
+}
 
-    if (!bulunan) {
 
-        sonuc.innerHTML = `
-            <div class="hata">
-                ❌ Şiir bulunamadı.
-                <br><br>
-                Şair veya şiir adını kontrol et.
-            </div>
-        `;
+// ARAMA
+arama.addEventListener("input", function() {
+
+    const kelime = this.value
+        .toLowerCase()
+        .trim();
+
+    if (!kelime) {
+
+        listele(siirler);
 
         return;
     }
 
+    const sonuc = siirler.filter(siir =>
 
-    goster(bulunan);
+        siir.siir.toLowerCase().includes(kelime) ||
+
+        siir.sair.toLowerCase().includes(kelime) ||
+
+        siir.metin.toLowerCase().includes(kelime)
+
+    );
+
+    listele(sonuc);
+
+});
+
+
+// ŞİİRİ AÇ
+function siiriAc(siir) {
+
+    document.getElementById("modalBaslik").innerText =
+        siir.siir;
+
+    document.getElementById("modalSair").innerText =
+        "✍️ " + siir.sair;
+
+    document.getElementById("modalSiir").innerText =
+        siir.metin;
+
+    document.getElementById("modal").style.display =
+        "block";
+}
+
+
+// MODAL KAPAT
+function modalKapat() {
+
+    document.getElementById("modal").style.display =
+        "none";
+}
+
+
+// FAVORİ
+function favoriMi(siir) {
+
+    let favoriler =
+        JSON.parse(localStorage.getItem("favoriler")) || [];
+
+    return favoriler.some(
+        x => x.siir === siir.siir && x.sair === siir.sair
+    );
+}
+
+
+function favoriDegistir(event, index) {
+
+    event.stopPropagation();
+
+    const siir = mevcutListe[index];
+
+    let favoriler =
+        JSON.parse(localStorage.getItem("favoriler")) || [];
+
+    const mevcut = favoriler.findIndex(
+        x => x.siir === siir.siir && x.sair === siir.sair
+    );
+
+    if (mevcut >= 0) {
+
+        favoriler.splice(mevcut, 1);
+
+    } else {
+
+        favoriler.push(siir);
+
+    }
+
+    localStorage.setItem(
+        "favoriler",
+        JSON.stringify(favoriler)
+    );
+
+    listele(mevcutListe);
 
 }
 
 
-/* LİSTEDEN ŞİİR AÇ */
+// FAVORİLERİ GÖSTER
+function favorileriGoster() {
 
-function siiriGoster(index) {
+    const favoriler =
+        JSON.parse(localStorage.getItem("favoriler")) || [];
 
-    const siir = siirler[index];
-
-    goster(siir);
-
-}
-
-
-/* ŞİİRİ EKRANA BAS */
-
-function goster(siir) {
-
-    const sonuc =
-        document.getElementById("sonuc");
-
-    sonuc.style.display = "block";
-
-    sonuc.innerHTML = "";
-
-    const baslik =
-        document.createElement("div");
-
-    baslik.className = "siirBaslik";
-    baslik.innerText = "📖 " + siir.siir;
-
-
-    const sair =
-        document.createElement("div");
-
-    sair.className = "sair";
-    sair.innerText = "👤 " + siir.sair;
-
-
-    const metin =
-        document.createElement("div");
-
-    metin.className = "siirMetni";
-    metin.innerText = siir.metin;
-
-
-    sonuc.appendChild(baslik);
-    sonuc.appendChild(sair);
-    sonuc.appendChild(metin);
-
-
-    window.scrollTo({
-        top: sonuc.offsetTop - 20,
-        behavior: "smooth"
-    });
+    listele(favoriler);
 
 }
 
 
-/* BAŞLAT */
+// TÜMÜ
+function tumunuGoster() {
 
-siirleriYukle();
+    arama.value = "";
+
+    listele(siirler);
+
+}
+
+
+// TEMA
+function temaDegistir() {
+
+    document.body.classList.toggle("light");
+
+    localStorage.setItem(
+        "tema",
+        document.body.classList.contains("light")
+            ? "light"
+            : "dark"
+    );
+
+}
+
+
+// KAYITLI TEMAYI GETİR
+if (localStorage.getItem("tema") === "light") {
+
+    document.body.classList.add("light");
+
+}
+
+
+// BASİT GÜVENLİK
+function guvenli(metin) {
+
+    return String(metin)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+
+}
 
 </script>
 
 </body>
-  </html>
+</html>
